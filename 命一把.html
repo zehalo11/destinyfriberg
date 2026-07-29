@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>命运2武器猜谜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #e0e0ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(10, 8, 34, 0.85);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #4a47b1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ffd700, #4fc3f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(79, 195, 247, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0ff;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a0a0ff;
+        }
+
+        .game-board {
+            margin: 25px 0;
+        }
+
+        .guess-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            height: 60px;
+        }
+
+        .cell {
+            width: 50px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #4a47b1;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .cell.correct {
+            background-color: #4caf50;
+            border-color: #4caf50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .cell.close {
+            background-color: #ff9800;
+            border-color: #ff9800;
+            box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+        }
+
+        .cell.wrong {
+            background-color: #757575;
+            border-color: #757575;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            border: 2px solid #4a47b1;
+            background: rgba(20, 18, 50, 0.8);
+            color: #fff;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #4fc3f7;
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.4);
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(20, 18, 50, 0.95);
+            border: 1px solid #4a47b1;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .autocomplete-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #3a3781;
+        }
+
+        .autocomplete-item:hover {
+            background: rgba(79, 195, 247, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .submit-btn {
+            background: linear-gradient(to right, #4a47b1, #4fc3f7);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 195, 247, 0.4);
+        }
+
+        .reset-btn {
+            background: linear-gradient(to right, #d32f2f, #ff6b6b);
+            color: white;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .message {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4caf50;
+            color: #4caf50;
+        }
+
+        .failure {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+            color: #f44336;
+        }
+
+        .weapon-info {
+            background: rgba(30, 28, 70, 0.6);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #4a47b1;
+        }
+
+        .weapon-info h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .weapon-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #3a3781;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #a0a0ff;
+        }
+
+        .detail-value {
+            color: #fff;
+        }
+
+        .instructions {
+            background: rgba(30, 28, 70, 0.6);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #4a47b1;
+        }
+
+        .instructions h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .instructions li::before {
+            content: "•";
+            color: #4fc3f7;
+            font-weight: bold;
+            display: inline-block;
+            width: 20px;
+            margin-left: -20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cell {
+                width: 35px;
+                height: 45px;
+                font-size: 0.7rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .weapon-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1> destiny2 </h1>
+            <p class="subtitle">猜测今日神秘武器！</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="remaining-guesses">7</div>
+                    <div class="stat-label">剩余猜测</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="current-streak">0</div>
+                    <div class="stat-label">连胜</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="game-board" id="game-board">
+            <!-- 猜测行将通过JavaScript动态添加 -->
+        </div>
+
+        <div class="input-section">
+            <div class="search-container">
+                <input type="text" id="weapon-input" placeholder="输入武器名称..." autocomplete="off">
+                <div class="autocomplete-list" id="autocomplete-list"></div>
+            </div>
+            <div class="buttons">
+                <button class="submit-btn" id="submit-btn">提交猜测</button>
+                <button class="reset-btn" id="reset-btn">重新开始</button>
+            </div>
+        </div>
+
+        <div id="result-message" class="message" style="display: none;"></div>
+
+        <div id="weapon-info" class="weapon-info" style="display: none;">
+            <h3>谜底揭晓</h3>
+            <div class="weapon-details">
+                <div class="detail-item"><span class="detail-label">位置:</span><span class="detail-value" id="answer-slot"></span></div>
+                <div class="detail-item"><span class="detail-label">赛季:</span><span class="detail-value" id="answer-season"></span></div>
+                <div class="detail-item"><span class="detail-label">框架:</span><span class="detail-value" id="answer-frame"></span></div>
+                <div class="detail-item"><span class="detail-label">勇士:</span><span class="detail-value" id="answer-class"></span></div>
+                <div class="detail-item"><span class="detail-label">属性:</span><span class="detail-value" id="answer-perk"></span></div>
+                <div class="detail-item"><span class="detail-label">弹药类型:</span><span class="detail-value" id="answer-ammo"></span></div>
+                <div class="detail-item"><span class="detail-label">武器名称:</span><span class="detail-value" id="answer-name"></span></div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>游戏规则</h3>
+            <ul>
+                <li>系统每日随机选择一把武器作为谜底</li>
+                <li>你有7次机会猜测正确的武器</li>
+                <li>每次猜测后，各属性会显示比对结果</li>
+                <li>🟩 绿色：属性完全匹配</li>
+                <li>🟨 黄色：仅赛季属性，相邻赛季</li>
+                <li>⬇️ ⬆️ 赛季高低提示：差距3以内</li>
+                <li>⬜ 灰色：属性不匹配</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 武器数据
+        const weaponsData = [
+            {"位置": "一号位", "赛季": "S1", "框架": "自动步枪", "勇士": "超载", "属性": "动能", "弹药类型": "主弹药", "武器名称": "糖果生意"},
+            {"位置": "一号位", "赛季": "S1", "框架": "手炮", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "狂飙"},
+            {"位置": "一号位", "赛季": "S1", "框架": "脉冲步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "警惕羽翼"},
+            {"位置": "一号位", "赛季": "S1", "框架": "斥候步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "米达多功能"},
+            {"位置": "一号位", "赛季": "S1", "框架": "手枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "鼠王"},
+            {"位置": "三号位", "赛季": "S5", "框架": "榴弹", "勇士": "超载", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "混乱无序"},
+            {"位置": "三号位", "赛季": "S4", "框架": "剑", "勇士": "超载", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "黑色利爪"},
+            {"位置": "二号位", "赛季": "S1", "框架": "狙击步枪", "勇士": "屏障", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "北极光"},
+            {"位置": "二号位", "赛季": "S23", "框架": "手枪", "勇士": "屏障", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "深埋血脉"},
+            {"位置": "二号位", "赛季": "S21", "框架": "自动步枪", "勇士": "超载", "属性": "电弧", "弹药类型": "主弹药", "武器名称": "离心混合器"},
+            {"位置": "二号位", "赛季": "S24", "框架": "自动步枪", "勇士": "超载", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "单人合唱"},
+            {"位置": "二号位", "赛季": "S12", "框架": "狙击步枪", "勇士": "屏障", "属性": "电弧", "弹药类型": "特殊弹药", "武器名称": "云霄破击"},
+            {"位置": "二号位", "赛季": "S1", "框架": "追踪步枪", "勇士": "屏障", "属性": "电弧", "弹药类型": "特殊弹药", "武器名称": "寒冰核心"},
+            {"位置": "二号位", "赛季": "S16", "框架": "脉冲步枪", "勇士": "屏障", "属性": "虚空", "弹药类型": "主弹药", "武器名称": "集体义务"},
+            {"位置": "三号位", "赛季": "S1", "框架": "狙击步枪", "勇士": "超载", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "达西D.A.R.C.I"},
+            {"位置": "二号位", "赛季": "S16", "框架": "榴弹", "勇士": "势不可挡", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "死亡信使"},
+            {"位置": "二号位", "赛季": "S22", "框架": "榴弹", "勇士": "势不可挡", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "死亡信使 （锻造）"},
+            {"位置": "三号位", "赛季": "S8", "框架": "火箭发射器", "勇士": "超载", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "死亡使者"},
+            {"位置": "二号位", "赛季": "S18", "框架": "聚合步枪", "勇士": "超载", "属性": "电弧", "弹药类型": "特殊弹药", "武器名称": "精致坟墓"},
+            {"位置": "三号位", "赛季": "S20", "框架": "机枪", "勇士": "屏障", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "命定混沌"},
+            {"位置": "二号位", "赛季": "S9", "框架": "手枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "魔鬼之厄"},
+            {"位置": "二号位", "赛季": "S8", "框架": "追踪步枪", "勇士": "超载", "属性": "电弧", "弹药类型": "特殊弹药", "武器名称": "神圣裁决"},
+            {"位置": "三号位", "赛季": "S23", "框架": "火箭发射器", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "龙息"},
+            {"位置": "一号位", "赛季": "S11", "框架": "榴弹", "勇士": "超载", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "枯萎囤积"},
+            {"位置": "一号位", "赛季": "S11", "框架": "手枪", "勇士": "超载", "属性": "动能", "弹药类型": "主弹药", "武器名称": "旅者的选择"},
+            {"位置": "二号位", "赛季": "S12", "框架": "霰弹枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "二元性"},
+            {"位置": "一号位", "赛季": "S12", "框架": "手炮", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "隼月"},
+            {"位置": "一号位", "赛季": "S12", "框架": "脉冲步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "无时辩解"},
+            {"位置": "二号位", "赛季": "S16", "框架": "偃月", "勇士": "屏障", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "玄武行动之刃"},
+            {"位置": "二号位", "赛季": "S16", "框架": "偃月", "勇士": "超载", "属性": "电弧", "弹药类型": "特殊弹药", "武器名称": "青龙协同之刃"},
+            {"位置": "二号位", "赛季": "S16", "框架": "偃月", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "朱雀意图之刃"},
+            {"位置": "二号位", "赛季": "S24", "框架": "剑", "勇士": "无", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "故我在"},
+            {"位置": "二号位", "赛季": "S8", "框架": "手炮", "勇士": "屏障", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "艾莲娜之誓"},
+            {"位置": "一号位", "赛季": "S13", "框架": "斥候步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "亡者传说"},
+            {"位置": "二号位", "赛季": "S22", "框架": "榴弹", "勇士": "势不可挡", "属性": "电弧", "弹药类型": "特殊弹药", "武器名称": "不祥之兆"},
+            {"位置": "一号位", "赛季": "S14", "框架": "手枪", "勇士": "势不可挡", "属性": "冰影", "弹药类型": "主弹药", "武器名称": "冷冻状态77K"},
+            {"位置": "三号位", "赛季": "S12", "框架": "火箭发射器", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "明日之眼"},
+            {"位置": "一号位", "赛季": "S15", "框架": "手炮", "勇士": "势不可挡", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "先驱者"},
+            {"位置": "一号位", "赛季": "S15", "框架": "追踪步枪", "勇士": "超载", "属性": "冰影", "弹药类型": "特殊弹药", "武器名称": "阿格尔的权杖"},
+            {"位置": "三号位", "赛季": "S29", "框架": "榴弹", "勇士": "势不可挡", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "法夫纳"},
+            {"位置": "二号位", "赛季": "S1", "框架": "榴弹", "勇士": "势不可挡", "属性": "虚空", "弹药类型": "主弹药", "武器名称": "战狮"},
+            {"位置": "一号位", "赛季": "S16", "框架": "冲锋枪", "勇士": "超载", "属性": "动能", "弹药类型": "主弹药", "武器名称": "枯骨鳞片"},
+            {"位置": "三号位", "赛季": "S26", "框架": "线性聚合步枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "终局螺旋钻"},
+            {"位置": "三号位", "赛季": "S15", "框架": "火箭发射器", "勇士": "屏障", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "加拉尔号角"},
+            {"位置": "三号位", "赛季": "S16", "框架": "机枪", "勇士": "势不可挡", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "大序曲"},
+            {"位置": "二号位", "赛季": "S1", "框架": "脉冲步枪", "勇士": "屏障", "属性": "虚空", "弹药类型": "主弹药", "武器名称": "引力子长枪"},
+            {"位置": "二号位", "赛季": "S27", "框架": "手炮", "勇士": "超载", "属性": "电弧", "弹药类型": "主弹药", "武器名称": "引力子尖刺"},
+            {"位置": "二号位", "赛季": "S1", "框架": "自动步枪", "勇士": "超载", "属性": "虚空", "弹药类型": "主弹药", "武器名称": "强光"},
+            {"位置": "三号位", "赛季": "S17", "框架": "剑", "勇士": "超载", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "心影"},
+            {"位置": "三号位", "赛季": "S10", "框架": "机枪", "勇士": "超载", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "法定继承人"},
+            {"位置": "二号位", "赛季": "S28", "框架": "弓箭", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "传家宝"},
+            {"位置": "一号位", "赛季": "S18", "框架": "自动步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "瞬变风暴"},
+            {"位置": "一号位", "赛季": "S18", "框架": "斥候步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "恶意触碰"},
+            {"位置": "二号位", "赛季": "S19", "框架": "弓箭", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "需求层级"},
+            {"位置": "一号位", "赛季": "S19", "框架": "脉冲步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "零号修订"},
+            {"位置": "二号位", "赛季": "S25", "框架": "狙击步枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "破冰者"},
+            {"位置": "二号位", "赛季": "S5", "框架": "聚合步枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "冰霜巨人"},
+            {"位置": "一号位", "赛季": "S2", "框架": "手炮", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "血色浪漫"},
+            {"位置": "一号位", "赛季": "S2", "框架": "斥候步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "玉兔"},
+            {"位置": "二号位", "赛季": "S5", "框架": "弓箭", "勇士": "超载", "属性": "虚空", "弹药类型": "主弹药", "武器名称": "帝王蝶"},
+            {"位置": "三号位", "赛季": "S1", "框架": "霰弹枪", "勇士": "超载", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "阿克瑞斯传说"},
+            {"位置": "三号位", "赛季": "S1", "框架": "霰弹枪", "勇士": "无", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "阿克瑞斯传说（无勇士）"},
+            {"位置": "一号位", "赛季": "S20", "框架": "弓箭", "勇士": "势不可挡", "属性": "冰影", "弹药类型": "主弹药", "武器名称": "雨淞弧线"},
+            {"位置": "一号位", "赛季": "S20", "框架": "霰弹枪", "勇士": "势不可挡", "属性": "冰影", "弹药类型": "特殊弹药", "武器名称": "条件终局"},
+            {"位置": "一号位", "赛季": "S20", "框架": "手炮", "勇士": "超载", "属性": "缚丝", "弹药类型": "主弹药", "武器名称": "最终警告"},
+            {"位置": "三号位", "赛季": "S8", "框架": "弓箭", "勇士": "势不可挡", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "利维坦之息"},
+            {"位置": "二号位", "赛季": "S26", "框架": "追踪步枪", "勇士": "超载", "属性": "电弧", "弹药类型": "特殊弹药", "武器名称": "北极星"},
+            {"位置": "二号位", "赛季": "S4", "框架": "霰弹枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "狼王"},
+            {"位置": "一号位", "赛季": "S21", "框架": "斥候步枪", "勇士": "超载", "属性": "冰影", "弹药类型": "主弹药", "武器名称": "邪恶工具"},
+            {"位置": "一号位", "赛季": "S21", "框架": "追踪步枪", "勇士": "超载", "属性": "缚丝", "弹药类型": "特殊弹药", "武器名称": "领航员"},
+            {"位置": "二号位", "赛季": "S15", "框架": "线性聚合步枪", "勇士": "屏障", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "洛伦兹驱动器"},
+            {"位置": "一号位", "赛季": "S22", "框架": "自动步枪", "勇士": "超载", "属性": "动能", "弹药类型": "主弹药", "武器名称": "坏疽"},
+            {"位置": "一号位", "赛季": "S22", "框架": "斥候步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "亡者传说（锻造）"},
+            {"位置": "二号位", "赛季": "S1", "框架": "聚合步枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "冷酷无情"},
+            {"位置": "三号位", "赛季": "S24", "框架": "追踪步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "重型弹药", "武器名称": "缩影"},
+            {"位置": "三号位", "赛季": "S4", "框架": "聚合步枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "千语"},
+            {"位置": "一号位", "赛季": "S23", "框架": "弓箭", "勇士": "势不可挡", "属性": "缚丝", "弹药类型": "主弹药", "武器名称": "守愿者"},
+            {"位置": "一号位", "赛季": "S23", "框架": "脉冲步枪", "勇士": "超载", "属性": "动能", "弹药类型": "主弹药", "武器名称": "全面爆发（锻造）"},
+            {"位置": "三号位", "赛季": "S16", "框架": "榴弹", "勇士": "屏障", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "寄生虫"},
+            {"位置": "二号位", "赛季": "S3", "框架": "斥候步枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "极星长枪"},
+            {"位置": "二号位", "赛季": "S2", "框架": "追踪步枪", "勇士": "超载", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "普罗米修斯透镜"},
+            {"位置": "一号位", "赛季": "S24", "框架": "自动步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "赫沃斯托夫7G-0X"},
+            {"位置": "一号位", "赛季": "S24", "框架": "线性聚合步枪", "勇士": "屏障", "属性": "缚丝", "弹药类型": "特殊弹药", "武器名称": "悦耳之声"},
+            {"位置": "二号位", "赛季": "S24", "框架": "脉冲步枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "改造版猩红死命"},
+            {"位置": "二号位", "赛季": "S1", "框架": "冲锋枪", "勇士": "超载", "属性": "电弧", "弹药类型": "主弹药", "武器名称": "风险管理员"},
+            {"位置": "二号位", "赛季": "S11", "框架": "追踪步枪", "勇士": "势不可挡", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "毁灭雕像"},
+            {"位置": "三号位", "赛季": "S12", "框架": "榴弹", "勇士": "超载", "属性": "冰影", "弹药类型": "重型弹药", "武器名称": "救赎之握"},
+            {"位置": "三号位", "赛季": "S28", "框架": "机枪", "勇士": "超载", "属性": "缚丝", "弹药类型": "重型弹药", "武器名称": "鲁扎库之役"},
+            {"位置": "一号位", "赛季": "S25", "框架": "榴弹", "勇士": "势不可挡", "属性": "冰影", "弹药类型": "特殊弹药", "武器名称": "阿莱索尼姆"},
+            {"位置": "二号位", "赛季": "S1", "框架": "斥候步枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "焚天者誓约"},
+            {"位置": "二号位", "赛季": "S25", "框架": "霰弹枪", "勇士": "超载", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "杀手之牙"},
+            {"位置": "一号位", "赛季": "S26", "框架": "狙击步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "彼岸新域"},
+            {"位置": "一号位", "赛季": "S26", "框架": "冲锋枪", "勇士": "超载", "属性": "缚丝", "弹药类型": "主弹药", "武器名称": "墓园双星"},
+            {"位置": "三号位", "赛季": "S3", "框架": "线性聚合步枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "睡者之吼"},
+            {"位置": "二号位", "赛季": "S24", "框架": "狙击步枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "特殊弹药", "武器名称": "隐秘追猎"},
+            {"位置": "一号位", "赛季": "S27", "框架": "脉冲步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "新马尔帕伊斯"},
+            {"位置": "二号位", "赛季": "S1", "框架": "手炮", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "烈日弹丸"},
+            {"位置": "二号位", "赛季": "S9", "框架": "斥候步枪", "勇士": "超载", "属性": "电弧", "弹药类型": "主弹药", "武器名称": "同调"},
+            {"位置": "二号位", "赛季": "S7", "框架": "冲锋枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "泰拉巴"},
+            {"位置": "二号位", "赛季": "S2", "框架": "聚合步枪", "勇士": "超载", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "土卫十三"},
+            {"位置": "一号位", "赛季": "S28", "框架": "剑", "勇士": "屏障", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "英勇利刃"},
+            {"位置": "二号位", "赛季": "S22", "框架": "聚合步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "细分曲面"},
+            {"位置": "三号位", "赛季": "S2", "框架": "榴弹", "勇士": "超载", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "群居者"},
+            {"位置": "一号位", "赛季": "S29", "框架": "聚合步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "库尔之影"},
+            {"位置": "二号位", "赛季": "S10", "框架": "霰弹枪", "勇士": "势不可挡", "属性": "电弧", "弹药类型": "特殊弹药", "武器名称": "第四骑士"},
+            {"位置": "三号位", "赛季": "S12", "框架": "剑", "勇士": "屏障", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "挽歌"},
+            {"位置": "一号位", "赛季": "S3", "框架": "自动步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "SUROS政权"},
+            {"位置": "一号位", "赛季": "S3", "框架": "冲锋枪", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "越橘"},
+            {"位置": "二号位", "赛季": "S19", "框架": "冲锋枪", "勇士": "超载", "属性": "虚空", "弹药类型": "主弹药", "武器名称": "蝎狮"},
+            {"位置": "三号位", "赛季": "S1", "框架": "榴弹", "勇士": "势不可挡", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "勘探者"},
+            {"位置": "三号位", "赛季": "S4", "框架": "线性聚合步枪", "勇士": "势不可挡", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "弑后者"},
+            {"位置": "三号位", "赛季": "S1", "框架": "火箭发射器", "勇士": "势不可挡", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "沃德克里夫线圈"},
+            {"位置": "一号位", "赛季": "S4", "框架": "自动步枪", "勇士": "超载", "属性": "动能", "弹药类型": "主弹药", "武器名称": "冥府三头犬+1"},
+            {"位置": "一号位", "赛季": "S4", "框架": "弓箭", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "碎愿者"},
+            {"位置": "一号位", "赛季": "S4", "框架": "手炮", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "黑桃A"},
+            {"位置": "一号位", "赛季": "S4", "框架": "手炮", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "渎职"},
+            {"位置": "一号位", "赛季": "S4", "框架": "霰弹枪", "勇士": "屏障", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "监护人"},
+            {"位置": "二号位", "赛季": "S27", "框架": "霰弹枪", "勇士": "屏障", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "三度迭代"},
+            {"位置": "三号位", "赛季": "S4", "框架": "机枪", "勇士": "超载", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "雷神"},
+            {"位置": "二号位", "赛季": "S13", "框架": "弓箭", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "帝喾预言"},
+            {"位置": "二号位", "赛季": "S10", "框架": "自动步枪", "勇士": "超载", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "汤米的火柴盒"},
+            {"位置": "三号位", "赛季": "S1", "框架": "霰弹枪", "勇士": "超载", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "牵引器火炮"},
+            {"位置": "二号位", "赛季": "S17", "框架": "手炮", "勇士": "屏障", "属性": "电弧", "弹药类型": "主弹药", "武器名称": "侵入者"},
+            {"位置": "二号位", "赛季": "S4", "框架": "弓箭", "勇士": "超载", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "三体坐观者"},
+            {"位置": "三号位", "赛季": "S7", "框架": "火箭发射器", "勇士": "势不可挡", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "真相"},
+            {"位置": "一号位", "赛季": "S5", "框架": "手炮", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "遗言"},
+            {"位置": "一号位", "赛季": "S5", "框架": "狙击步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "伊邪那岐的重担"},
+            {"位置": "二号位", "赛季": "S29", "框架": "手炮", "勇士": "屏障", "属性": "虚空", "弹药类型": "主弹药", "武器名称": "叛贼"},
+            {"位置": "三号位", "赛季": "S4", "框架": "火箭发射器", "勇士": "超载", "属性": "虚空", "弹药类型": "重型弹药", "武器名称": "双尾狐"},
+            {"位置": "二号位", "赛季": "S14", "框架": "聚合步枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "主弹药", "武器名称": "Vex揭秘者"},
+            {"位置": "一号位", "赛季": "S6", "框架": "手炮", "勇士": "屏障", "属性": "动能", "弹药类型": "主弹药", "武器名称": "荆棘"},
+            {"位置": "一号位", "赛季": "S6", "框架": "线性聚合步枪", "勇士": "屏障", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "劲弩"},
+            {"位置": "一号位", "赛季": "S6", "框架": "脉冲步枪", "勇士": "超载", "属性": "动能", "弹药类型": "主弹药", "武器名称": "全面爆发"},
+            {"位置": "一号位", "赛季": "S7", "框架": "手炮", "勇士": "超载", "属性": "动能", "弹药类型": "主弹药", "武器名称": "流明"},
+            {"位置": "一号位", "赛季": "S7", "框架": "脉冲步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "邪恶符咒"},
+            {"位置": "二号位", "赛季": "S20", "框架": "偃月", "勇士": "超载", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "维王者之剑"},
+            {"位置": "二号位", "赛季": "S4", "框架": "追踪步枪", "勇士": "超载", "属性": "虚空", "弹药类型": "特殊弹药", "武器名称": "裂波者"},
+            {"位置": "一号位", "赛季": "S8", "框架": "自动步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "主弹药", "武器名称": "蒙特卡洛"},
+            {"位置": "三号位", "赛季": "S27", "框架": "火箭发射器", "勇士": "屏障", "属性": "缚丝", "弹药类型": "重型弹药", "武器名称": "回旋喝彩"},
+            {"位置": "三号位", "赛季": "S23", "框架": "狙击步枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "蠕虫低语（锻造）"},
+            {"位置": "三号位", "赛季": "S3", "框架": "狙击步枪", "勇士": "屏障", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "蠕虫低语"},
+            {"位置": "三号位", "赛季": "S20", "框架": "偃月", "勇士": "势不可挡", "属性": "冰影", "弹药类型": "重型弹药", "武器名称": "寒冬之啮"},
+            {"位置": "三号位", "赛季": "S27", "框架": "剑", "勇士": "势不可挡", "属性": "烈日烈日", "弹药类型": "重型弹药", "武器名称": "狼毒"},
+            {"位置": "一号位", "赛季": "S9", "框架": "聚合步枪", "勇士": "势不可挡", "属性": "动能", "弹药类型": "特殊弹药", "武器名称": "堡垒"},
+            {"位置": "三号位", "赛季": "S3", "框架": "剑", "勇士": "势不可挡", "属性": "电弧", "弹药类型": "重型弹药", "武器名称": "零号世界线"},
+            {"位置": "三号位", "赛季": "S8", "框架": "机枪", "勇士": "势不可挡", "属性": "烈日", "弹药类型": "重型弹药", "武器名称": "异星噬菌"}
+        ];
+
+        // 游戏状态
+        let gameState = {
+            targetWeapon: null,
+            guesses: [],
+            gameOver: false,
+            maxGuesses: 7,
+            streak: 0
+        };
+
+        // DOM元素
+        const gameBoard = document.getElementById('game-board');
+        const weaponInput = document.getElementById('weapon-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const remainingGuessesEl = document.getElementById('remaining-guesses');
+        const currentStreakEl = document.getElementById('current-streak');
+        const resultMessage = document.getElementById('result-message');
+        const weaponInfo = document.getElementById('weapon-info');
+        const autocompleteList = document.getElementById('autocomplete-list');
+
+        // 初始化游戏
+        function initGame() {
+            // 随机选择目标武器
+            gameState.targetWeapon = weaponsData[Math.floor(Math.random() * weaponsData.length)];
+            gameState.guesses = [];
+            gameState.gameOver = false;
+            
+            // 更新UI
+            updateRemainingGuesses();
+            resultMessage.style.display = 'none';
+            weaponInfo.style.display = 'none';
+            gameBoard.innerHTML = '';
+            weaponInput.value = '';
+            autocompleteList.innerHTML = '';
+            autocompleteList.style.display = 'none';
+            
+            console.log("目标武器:", gameState.targetWeapon); // 用于调试
+        }
+
+        // 更新剩余猜测次数
+        function updateRemainingGuesses() {
+            const remaining = gameState.maxGuesses - gameState.guesses.length;
+            remainingGuessesEl.textContent = remaining;
+        }
+
+        // 获取武器对象
+        function getWeaponByName(name) {
+            return weaponsData.find(w => w['武器名称'].toLowerCase().includes(name.toLowerCase()));
+        }
+
+        // 将赛季转换为数字
+        function seasonToNumber(season) {
+            if (typeof season === 'number') return season;
+            if (typeof season === 'string') {
+                const match = season.match(/S(\d+)/i);
+                return match ? parseInt(match[1]) : 0;
+            }
+            return 0;
+        }
+
+        // 比较两个武器的属性
+        function compareWeapons(guess, target) {
+            const attributes = ['位置', '赛季', '框架', '勇士', '属性', '弹药类型'];
+            const result = [];
+            
+            attributes.forEach(attr => {
+                if (attr === '赛季') {
+                    const guessVal = seasonToNumber(guess[attr]);
+                    const targetVal = seasonToNumber(target[attr]);
+                    
+                    if (guessVal === targetVal) {
+                        result.push({ value: guess[attr], status: 'correct' });
+                    } else if (Math.abs(guessVal - targetVal) <= 1) {
+                        result.push({ value: guess[attr], status: 'close' });
+                    } else if (guessVal < targetVal && Math.abs(guessVal - targetVal) <= 3) {
+                        result.push({ value: '⬇️', status: 'wrong' });
+                    } else if (guessVal > targetVal && Math.abs(guessVal - targetVal) <= 3) {
+                        result.push({ value: '⬆️', status: 'wrong' });
+                    } else {
+                        result.push({ value: guess[attr], status: 'wrong' });
+                    }
+                } else {
+                    if (guess[attr].toLowerCase() === target[attr].toLowerCase()) {
+                        result.push({ value: guess[attr], status: 'correct' });
+                    } else {
+                        result.push({ value: guess[attr], status: 'wrong' });
+                    }
+                }
+            });
+            
+            return result;
+        }
+
+        // 显示猜测结果
+        function displayGuessResult(guess, comparison) {
+            // 创建一个显示猜测武器名称的行
+            const nameRow = document.createElement('div');
+            nameRow.className = 'guess-row';
+            nameRow.style.height = '30px';
+            nameRow.style.marginBottom = '5px';
+            nameRow.style.justifyContent = 'center';
+            nameRow.style.alignItems = 'center';
+            
+            const nameCell = document.createElement('div');
+            nameCell.style.fontSize = '0.9rem';
+            nameCell.style.fontWeight = 'bold';
+            nameCell.style.color = '#4fc3f7';
+            nameCell.textContent = guess['武器名称'];
+            nameRow.appendChild(nameCell);
+            
+            gameBoard.appendChild(nameRow);
+            
+            // 创建属性比较行
+            const row = document.createElement('div');
+            row.className = 'guess-row';
+            
+            comparison.forEach(cell => {
+                const cellDiv = document.createElement('div');
+                cellDiv.className = `cell ${cell.status}`;
+                cellDiv.textContent = cell.value;
+                row.appendChild(cellDiv);
+            });
+            
+            gameBoard.appendChild(row);
+        }
+
+        // 处理猜测
+        function makeGuess() {
+            if (gameState.gameOver) return;
+            
+            const guessText = weaponInput.value.trim();
+            if (!guessText) return;
+            
+            const guessWeapon = getWeaponByName(guessText);
+            if (!guessWeapon) {
+                alert('未找到此武器，请检查拼写');
+                return;
+            }
+            
+            // 添加猜测到历史
+            gameState.guesses.push(guessWeapon);
+            
+            // 比较武器
+            const comparison = compareWeapons(guessWeapon, gameState.targetWeapon);
+            displayGuessResult(guessWeapon, comparison);
+            
+            // 检查是否获胜
+            const isCorrect = comparison.every(c => c.status === 'correct');
+            if (isCorrect) {
+                gameState.gameOver = true;
+                resultMessage.textContent = '恭喜！你猜对了！';
+                resultMessage.className = 'message success';
+                resultMessage.style.display = 'block';
+                showAnswer();
+                gameState.streak++;
+                currentStreakEl.textContent = gameState.streak;
+                return;
+            }
+            
+            // 更新剩余次数
+            updateRemainingGuesses();
+            
+            // 检查是否用完所有机会
+            if (gameState.guesses.length >= gameState.maxGuesses) {
+                gameState.gameOver = true;
+                resultMessage.textContent = `游戏结束！答案是：${gameState.targetWeapon['武器名称']}`;
+                resultMessage.className = 'message failure';
+                resultMessage.style.display = 'block';
+                showAnswer();
+                gameState.streak = 0;
+                currentStreakEl.textContent = gameState.streak;
+            }
+            
+            // 清空输入框
+            weaponInput.value = '';
+            autocompleteList.innerHTML = '';
+            autocompleteList.style.display = 'none';
+        }
+
+        // 显示答案
+        function showAnswer() {
+            document.getElementById('answer-slot').textContent = gameState.targetWeapon['位置'];
+            document.getElementById('answer-season').textContent = gameState.targetWeapon['赛季'];
+            document.getElementById('answer-frame').textContent = gameState.targetWeapon['框架'];
+            document.getElementById('answer-class').textContent = gameState.targetWeapon['勇士'];
+            document.getElementById('answer-perk').textContent = gameState.targetWeapon['属性'];
+            document.getElementById('answer-ammo').textContent = gameState.targetWeapon['弹药类型'];
+            document.getElementById('answer-name').textContent = gameState.targetWeapon['武器名称'];
+            weaponInfo.style.display = 'block';
+        }
+
+        // 自动补全功能
+        function setupAutocomplete() {
+            weaponInput.addEventListener('input', () => {
+                const query = weaponInput.value.toLowerCase();
+                
+                if (query.length > 0) {
+                    const matches = weaponsData.filter(w => 
+                        w['武器名称'].toLowerCase().includes(query)
+                    ).slice(0, 5);
+                    
+                    autocompleteList.innerHTML = '';
+                    if (matches.length > 0) {
+                        matches.forEach(match => {
+                            const item = document.createElement('div');
+                            item.className = 'autocomplete-item';
+                            item.textContent = match['武器名称'];
+                            item.addEventListener('click', () => {
+                                weaponInput.value = match['武器名称'];
+                                autocompleteList.innerHTML = '';
+                                autocompleteList.style.display = 'none';
+                            });
+                            autocompleteList.appendChild(item);
+                        });
+                        autocompleteList.style.display = 'block';
+                    } else {
+                        autocompleteList.style.display = 'none';
+                    }
+                } else {
+                    autocompleteList.style.display = 'none';
+                }
+            });
+            
+            // 点击其他地方关闭自动补全
+            document.addEventListener('click', (e) => {
+                if (e.target !== weaponInput && e.target !== autocompleteList) {
+                    autocompleteList.style.display = 'none';
+                }
+            });
+        }
+
+        // 事件监听器
+        submitBtn.addEventListener('click', makeGuess);
+        
+        weaponInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                makeGuess();
+            }
+        });
+        
+        resetBtn.addEventListener('click', initGame);
+
+        // 初始化自动补全
+        setupAutocomplete();
+
+        // 启动游戏
+        initGame();
+    </script>
+</body>
+</html>
