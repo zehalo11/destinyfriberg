@@ -170,6 +170,268 @@
             border-bottom-color: #9ca3af;
         }
 
+        .start-hint {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.95rem;
+            margin: 24px 0 8px;
+            letter-spacing: 0.02em;
+        }
+        .hint-panel {
+            position: fixed;
+            left: 12px;
+            top: 120px;
+            bottom: 100px;
+            width: 200px;
+            max-width: 22vw;
+            background: rgba(255,255,255,0.92);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            display: none;
+            flex-direction: column;
+            z-index: 50;
+            overflow: hidden;
+        }
+        .hint-panel.visible { display: flex; }
+        .hint-panel-title {
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #4b5563;
+            border-bottom: 1px solid var(--border-color);
+            background: #f9fafb;
+        }
+        .hint-panel-attr {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            color: #16a34a;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .hint-panel-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+            font-size: 0.78rem;
+            color: #374151;
+        }
+        .hint-panel-list div {
+            padding: 4px 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .hint-panel-list div:hover { background: #f3f4f6; }
+        @media (max-width: 900px) {
+            .hint-panel { display: none !important; }
+        }
+        #btn-hint {
+            display: none;
+        }
+
+        /* —— 幸运武器球 —— */
+        .lucky-sphere-wrap {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #mode-screen:not(.hidden) ~ .lucky-sphere-wrap,
+        body:has(#mode-screen:not(.hidden)) .lucky-sphere-wrap {
+            /* fallback: controlled by JS class on body */
+        }
+        body.show-home-sphere .lucky-sphere-wrap { opacity: 0.65; }
+        body:not(.show-home-sphere) .lucky-sphere-wrap { opacity: 0; pointer-events: none; }
+        #mode-screen {
+            position: relative;
+            z-index: 5;
+            background: transparent;
+        }
+        #mode-screen h2,
+        #mode-screen .status-text,
+        #mode-screen .mode-btn,
+        #mode-screen .lucky-btn-row,
+        #mode-screen .repo-hint,
+        #mode-screen #join-ui {
+            position: relative;
+            z-index: 6;
+        }
+        #mode-screen .mode-btn {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(6px);
+        }
+        .lucky-btn-row {
+            margin-top: 8px;
+            z-index: 6;
+            position: relative;
+        }
+        .lucky-btn {
+            background: transparent;
+            border: 1px dashed #cbd5e1;
+            color: #64748b;
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lucky-btn:hover {
+            border-color: #94a3b8;
+            color: #334155;
+            background: rgba(255,255,255,0.7);
+        }
+        .sphere-stage {
+            position: absolute;
+            left: 50%;
+            top: 52%;
+            width: 0; height: 0;
+            transform-style: preserve-3d;
+            perspective: 1100px;
+        }
+        .sphere-rotator {
+            position: absolute;
+            left: 0; top: 0;
+            width: 0; height: 0;
+            transform-style: preserve-3d;
+            animation: sphereSpin 56s linear infinite;
+        }
+        @keyframes sphereSpin {
+            from { transform: rotateY(0deg) rotateX(12deg); }
+            to { transform: rotateY(360deg) rotateX(12deg); }
+        }
+        .sphere-tag {
+            position: absolute;
+            left: 0; top: 0;
+            transform-style: preserve-3d;
+            font-size: 12px;
+            white-space: nowrap;
+            color: #94a3b8;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.85);
+            user-select: none;
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        /* 全屏幸运抽取层 */
+        #lucky-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: radial-gradient(ellipse at center, #f8fafc 0%, #e2e8f0 70%, #cbd5e1 100%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #lucky-overlay.active { display: flex; }
+        .lucky-overlay-stage {
+            position: absolute;
+            left: 50%; top: 48%;
+            width: 0; height: 0;
+            perspective: 1200px;
+            transform-style: preserve-3d;
+        }
+        .lucky-overlay-rotator {
+            position: absolute;
+            left: 0; top: 0;
+            width: 0; height: 0;
+            transform-style: preserve-3d;
+            transition: transform 0.05s linear;
+        }
+        .lucky-overlay-rotator .sphere-tag {
+            font-size: 13px;
+            color: #64748b;
+            text-shadow: 0 1px 3px rgba(255,255,255,0.9);
+            transition: opacity 0.4s, transform 0.6s cubic-bezier(.2,.8,.2,1), font-size 0.6s;
+        }
+        .lucky-result {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 0.5s, transform 0.5s cubic-bezier(.2,.8,.2,1);
+            pointer-events: none;
+        }
+        .lucky-result.show {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+        .lucky-result-name {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .lucky-result-meta {
+            font-size: 0.95rem;
+            color: #64748b;
+            line-height: 1.7;
+        }
+        .lucky-controls {
+            position: absolute;
+            bottom: 36px;
+            left: 0; right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            z-index: 10;
+            flex-wrap: wrap;
+            padding: 0 16px;
+        }
+        .lucky-controls .action-btn {
+            min-width: 120px;
+        }
+        .lucky-controls .action-btn.gray {
+            background: #94a3b8;
+        }
+        .lucky-controls .action-btn.gray:hover {
+            background: #64748b;
+        }
+        .lucky-filters {
+            position: absolute;
+            right: 20px;
+            bottom: 36px;
+            z-index: 10;
+            background: rgba(255,255,255,0.85);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            color: #475569;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .lucky-filters label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .lucky-filters input { accent-color: #22c55e; width: 15px; height: 15px; }
+        /* 元素色 */
+        .el-动能 { color: #78716c !important; }
+        .el-电弧 { color: #0ea5e9 !important; }
+        .el-灼烧 { color: #f97316 !important; }
+        .el-虚空 { color: #a855f7 !important; }
+        .el-冰霜 { color: #38bdf8 !important; }
+        .el-缚丝 { color: #22c55e !important; }
+        .lucky-spinning .lucky-overlay-rotator {
+            animation: none;
+        }
+
+
+
     </style>
 </head>
 <body>
@@ -199,6 +461,7 @@
         <div class="controls">
             <button onclick="location.reload()">↺ 重新开始</button>
             <button id="btn-show-answer" onclick="showAnswer()" class="hidden">💡 查看答案</button>
+            <button id="btn-hint" onclick="giveHint()">💡 属性提示</button>
         </div>
     </header>
 
@@ -220,6 +483,9 @@
                     <input type="text" id="join-code-input" maxlength="4" placeholder="房间号" oninput="this.value=this.value.replace(/\D/g,'')">
                     <button class="action-btn" onclick="joinRoom()">加入</button>
                 </div>
+            </div>
+            <div class="lucky-btn-row">
+                <button type="button" class="lucky-btn" onclick="openLuckyDraw()">✨ 抽取今日幸运武器</button>
             </div>
             <p class="repo-hint"><a href="https://github.com/zehalo11/destinyfriberg" target="_blank" rel="noopener noreferrer">在 GitHub 上查看 / 支持本项目</a></p>
         </div>
@@ -263,7 +529,14 @@
             <p class="status-text" id="lobby-hint">连接中…</p>
         </div>
 
+        <div id="hint-panel" class="hint-panel">
+            <div class="hint-panel-title">符合条件的武器</div>
+            <div class="hint-panel-attr" id="hint-panel-attr"></div>
+            <div class="hint-panel-list" id="hint-panel-list"></div>
+        </div>
+
         <div id="game-area">
+            <p class="start-hint hidden" id="start-hint">在下方输入框输入武器名称，提交第一条猜测以开始</p>
             <div class="guesses-container">
                 <div class="guess-row guess-header" id="table-header" style="display: none;">
                     <div>武器名称</div><div>类型</div><div>装备位</div><div>属性</div><div>弹药类型</div><div>赛季</div><div>勇士</div><div>稀有度</div><div>资料片</div>
@@ -346,6 +619,7 @@
         let oppColorHistory = [];
         let oppFullHistory = [];
         let iWon = false;
+        let hintUses = 0;
 
         function filterPool(mode) {
             if (mode === 'exotic') return allWeaponsData.filter(w => w.rarity === '异域');
@@ -407,6 +681,8 @@
         }
 
         function goSubmode(action) {
+            document.body.classList.remove('show-home-sphere');
+
             pendingAction = action;
             document.getElementById('mode-screen').classList.add('hidden');
             document.getElementById('submode-screen').classList.remove('hidden');
@@ -418,6 +694,7 @@
             pendingAction = null;
             document.getElementById('submode-screen').classList.add('hidden');
             document.getElementById('mode-screen').classList.remove('hidden');
+            document.body.classList.add('show-home-sphere');
         }
 
         function confirmSubmode(mode) {
@@ -445,6 +722,12 @@
             document.getElementById('submit-btn').disabled = false;
             document.getElementById('vs-label').innerText = poolLabel(poolMode);
             canInput = true;
+            const sh = document.getElementById('start-hint');
+            if (sh) { sh.classList.remove('hidden'); }
+            document.getElementById('btn-hint').style.display = 'none';
+            document.getElementById('hint-panel').classList.remove('visible');
+            hintUses = 0;
+            updateHintBtnLabel();
             targetWeapon = weaponsData[Math.floor(Math.random() * weaponsData.length)];
             console.log('答案:', targetWeapon.name, targetWeapon.rarity);
             const dotsContainer = document.getElementById('dots-container');
@@ -492,6 +775,8 @@
         }
 
         function joinRoom() {
+            document.body.classList.remove('show-home-sphere');
+
             const code = document.getElementById('join-code-input').value.trim();
             if (!/^\d{4}$/.test(code)) { showToast('请输入4位数字房间号'); return; }
             gameMode = 'multi';
@@ -680,6 +965,11 @@
             updateDots();
             myGuessHistory.push({ weapon: guessWeapon, colors });
             inputEl.value = '';
+            if (gameMode === 'single') {
+                const sh = document.getElementById('start-hint');
+                if (sh) sh.classList.add('hidden');
+                if (!isGameOver) document.getElementById('btn-hint').style.display = 'inline-block';
+            }
             const won = guessWeapon.name === targetWeapon.name;
 
             if (gameMode === 'multi') {
@@ -868,6 +1158,75 @@
             return row;
         }
 
+
+        const ATTR_LABELS = {
+            weapon_type: '类型',
+            slot: '装备位',
+            element: '属性',
+            ammo_type: '弹药类型',
+            season: '赛季',
+            champion: '勇士',
+            rarity: '稀有度',
+            expansion: '资料片'
+        };
+
+        function updateHintBtnLabel() {
+            const btn = document.getElementById('btn-hint');
+            if (!btn) return;
+            btn.innerText = hintUses > 0 ? ('💡 属性提示 (' + hintUses + ')') : '💡 属性提示';
+        }
+
+        function giveHint() {
+            if (gameMode !== 'single' || !targetWeapon) return;
+            if (myGuessHistory.length < 1) {
+                showToast('请先提交至少一次猜测');
+                return;
+            }
+            // 收集所有猜测中已正确的属性（非名称）
+            const correctAttrs = [];
+            const seen = new Set();
+            myGuessHistory.forEach(h => {
+                const c = h.colors;
+                Object.keys(ATTR_LABELS).forEach(key => {
+                    if (c[key] === 'green') {
+                        const val = key === 'season' ? targetWeapon.season : targetWeapon[key];
+                        const sig = key + '|' + val;
+                        if (!seen.has(sig) && val) {
+                            seen.add(sig);
+                            correctAttrs.push({ key, value: val });
+                        }
+                    }
+                });
+            });
+            // 没有绿格：不消耗次数
+            if (correctAttrs.length === 0) {
+                showToast('当前还没有猜对的属性，再试几次吧');
+                return;
+            }
+            hintUses++;
+            updateHintBtnLabel();
+            const pick = correctAttrs[Math.floor(Math.random() * correctAttrs.length)];
+            const label = ATTR_LABELS[pick.key] || pick.key;
+            showToast('提示：答案的「' + label + '」是 ' + pick.value);
+
+            const matched = weaponsData.filter(w => {
+                if (pick.key === 'season') return w.season === pick.value;
+                return w[pick.key] === pick.value;
+            });
+            const panel = document.getElementById('hint-panel');
+            const attrEl = document.getElementById('hint-panel-attr');
+            const listEl = document.getElementById('hint-panel-list');
+            attrEl.innerText = label + ' = ' + pick.value + '（' + matched.length + ' 把）';
+            listEl.innerHTML = '';
+            matched.forEach(w => {
+                const d = document.createElement('div');
+                d.textContent = w.name;
+                d.title = w.name;
+                listEl.appendChild(d);
+            });
+            panel.classList.add('visible');
+        }
+
         function showAnswer() {
             if (!targetWeapon) return;
             if (confirm('确定要放弃并查看答案吗？')) {
@@ -877,7 +1236,229 @@
             }
         }
 
-        window.onload = function () {};
+
+        // —— 幸运武器球 ——
+        const MAX_NAME_LEN = 6;
+        let homeSphereBuilt = false;
+        let luckySphereBuilt = false;
+        let luckySpinning = false;
+        let luckyAngleY = 0;
+        let luckyAngleX = 12;
+        let luckySpinTimer = null;
+        let luckyAutoSpin = null;
+
+        function elementClass(el) {
+            const e = el || '';
+            if (['动能','电弧','灼烧','虚空','冰霜','缚丝'].includes(e)) return 'el-' + e;
+            return '';
+        }
+
+        function shortNameWeapons() {
+            return allWeaponsData.filter(w => (w.name || '').length > 0 && (w.name || '').length <= MAX_NAME_LEN);
+        }
+
+        function placeOnSphere(container, items, radius, colored) {
+            container.innerHTML = '';
+            const n = items.length;
+            if (n === 0) return;
+            // Fibonacci sphere
+            const golden = Math.PI * (3 - Math.sqrt(5));
+            for (let i = 0; i < n; i++) {
+                const y = 1 - (i / Math.max(n - 1, 1)) * 2;
+                const rAtY = Math.sqrt(1 - y * y);
+                const theta = golden * i;
+                const x = Math.cos(theta) * rAtY;
+                const z = Math.sin(theta) * rAtY;
+                const tag = document.createElement('div');
+                tag.className = 'sphere-tag' + (colored ? (' ' + elementClass(items[i].element)) : '');
+                tag.textContent = items[i].name;
+                tag.dataset.name = items[i].name;
+                const tx = x * radius;
+                const ty = y * radius;
+                const tz = z * radius;
+                tag.style.transform =
+                    'translate3d(-50%, -50%, 0) translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,' + tz.toFixed(2) + 'px) rotateY(' + (theta * 180 / Math.PI) + 'deg)';
+                container.appendChild(tag);
+            }
+        }
+
+        function buildHomeSphere() {
+            const rotator = document.getElementById('home-sphere-rotator');
+            if (!rotator) return;
+            const list = shortNameWeapons();
+            // 更密集：最多约 140 个，球体更大
+            let picked = list;
+            if (list.length > 140) {
+                picked = list.filter((_, i) => i % Math.ceil(list.length / 140) === 0).slice(0, 140);
+            }
+            const radius = Math.min(280, Math.max(200, Math.floor(window.innerWidth * 0.28)));
+            placeOnSphere(rotator, picked, radius, false);
+            homeSphereBuilt = true;
+        }
+
+        function buildLuckySphere(pool) {
+            const rotator = document.getElementById('lucky-sphere-rotator');
+            if (!rotator) return;
+            let list = pool.filter(w => (w.name || '').length <= MAX_NAME_LEN);
+            if (list.length < 20) list = pool.slice(); // 不足时放宽
+            // 最多 100
+            if (list.length > 100) {
+                list = list.filter((_, i) => i % Math.ceil(list.length / 100) === 0).slice(0, 100);
+            }
+            placeOnSphere(rotator, list, 240, true);
+            luckySphereBuilt = true;
+        }
+
+        function getLuckyPool() {
+            const ex = document.getElementById('lucky-filter-exotic').checked;
+            const lg = document.getElementById('lucky-filter-legendary').checked;
+            return allWeaponsData.filter(w => {
+                if (w.rarity === '异域') return ex;
+                if (w.rarity === '传说') return lg;
+                return ex || lg;
+            });
+        }
+
+        function openLuckyDraw() {
+            const overlay = document.getElementById('lucky-overlay');
+            overlay.classList.add('active');
+            document.getElementById('lucky-result').classList.remove('show');
+            const pool = getLuckyPool();
+            buildLuckySphere(pool);
+            luckyAngleY = 0;
+            luckyAngleX = 12;
+            startLuckyIdleSpin();
+        }
+
+        function closeLuckyDraw() {
+            stopLuckySpin();
+            document.getElementById('lucky-overlay').classList.remove('active');
+            document.getElementById('lucky-result').classList.remove('show');
+        }
+
+        function startLuckyIdleSpin() {
+            stopLuckySpin();
+            const rotator = document.getElementById('lucky-sphere-rotator');
+            luckyAutoSpin = setInterval(() => {
+                if (luckySpinning) return;
+                luckyAngleY = (luckyAngleY + 0.35) % 360;
+                rotator.style.transform = 'rotateY(' + luckyAngleY + 'deg) rotateX(' + luckyAngleX + 'deg)';
+            }, 30);
+        }
+
+        function stopLuckySpin() {
+            if (luckySpinTimer) { clearInterval(luckySpinTimer); luckySpinTimer = null; }
+            if (luckyAutoSpin) { clearInterval(luckyAutoSpin); luckyAutoSpin = null; }
+            luckySpinning = false;
+        }
+
+        function spinLuckyWeapon() {
+            if (luckySpinning) return;
+            const pool = getLuckyPool();
+            if (pool.length === 0) {
+                showToast('请至少勾选一种稀有度');
+                return;
+            }
+            // 重建球以匹配筛选
+            buildLuckySphere(pool);
+            document.getElementById('lucky-result').classList.remove('show');
+            luckySpinning = true;
+            const rotator = document.getElementById('lucky-sphere-rotator');
+            const tags = rotator.querySelectorAll('.sphere-tag');
+            tags.forEach(tag => {
+                tag.style.opacity = '1';
+                tag.style.fontSize = '';
+                tag.style.zIndex = '';
+            });
+
+            let speed = 8;
+            let frames = 0;
+            const totalFrames = 90 + Math.floor(Math.random() * 40);
+            if (luckySpinTimer) clearInterval(luckySpinTimer);
+            luckySpinTimer = setInterval(() => {
+                frames++;
+                // 先加速再减速
+                if (frames < totalFrames * 0.4) speed = Math.min(22, speed + 0.5);
+                else speed = Math.max(0.4, speed * 0.94);
+                luckyAngleY = (luckyAngleY + speed) % 360;
+                rotator.style.transform = 'rotateY(' + luckyAngleY + 'deg) rotateX(' + luckyAngleX + 'deg)';
+                if (frames >= totalFrames || speed < 0.5) {
+                    clearInterval(luckySpinTimer);
+                    luckySpinTimer = null;
+                    finishLuckyPick(pool, tags);
+                }
+            }, 30);
+        }
+
+        function finishLuckyPick(pool, tags) {
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            // 淡化其他标签，高亮同名
+            tags.forEach(tag => {
+                if (tag.dataset.name === pick.name) {
+                    tag.style.opacity = '0'; // 结果用中间大字显示
+                } else {
+                    tag.style.opacity = '0.2';
+                }
+            });
+            const nameEl = document.getElementById('lucky-result-name');
+            const metaEl = document.getElementById('lucky-result-meta');
+            nameEl.className = 'lucky-result-name ' + elementClass(pick.element);
+            nameEl.textContent = pick.name;
+            metaEl.innerHTML =
+                pick.weapon_type + ' · ' + pick.slot + ' · ' + pick.element + '<br>' +
+                pick.ammo_type + ' · ' + pick.season + ' · ' + pick.champion + '<br>' +
+                (pick.rarity || '') + (pick.expansion ? ' · ' + pick.expansion : '');
+            document.getElementById('lucky-result').classList.add('show');
+            luckySpinning = false;
+            // 恢复慢转
+            startLuckyIdleSpin();
+        }
+
+        // 筛选变化时重建
+        document.addEventListener('DOMContentLoaded', () => {
+            const ex = document.getElementById('lucky-filter-exotic');
+            const lg = document.getElementById('lucky-filter-legendary');
+            if (ex) ex.addEventListener('change', () => {
+                if (document.getElementById('lucky-overlay').classList.contains('active')) {
+                    buildLuckySphere(getLuckyPool());
+                }
+            });
+            if (lg) lg.addEventListener('change', () => {
+                if (document.getElementById('lucky-overlay').classList.contains('active')) {
+                    buildLuckySphere(getLuckyPool());
+                }
+            });
+        });
+
+
+        window.onload = function () {
+            buildHomeSphere();
+            document.body.classList.add('show-home-sphere');
+        };
     </script>
+
+    <div class="lucky-sphere-wrap" id="lucky-sphere-wrap" aria-hidden="true">
+        <div class="sphere-stage">
+            <div class="sphere-rotator" id="home-sphere-rotator"></div>
+        </div>
+    </div>
+
+    <div id="lucky-overlay">
+        <div class="lucky-overlay-stage">
+            <div class="lucky-overlay-rotator" id="lucky-sphere-rotator"></div>
+        </div>
+        <div class="lucky-result" id="lucky-result">
+            <div class="lucky-result-name" id="lucky-result-name"></div>
+            <div class="lucky-result-meta" id="lucky-result-meta"></div>
+        </div>
+        <div class="lucky-controls">
+            <button class="action-btn" onclick="spinLuckyWeapon()">抽取</button>
+            <button class="action-btn gray" onclick="closeLuckyDraw()">返回</button>
+        </div>
+        <div class="lucky-filters">
+            <label><input type="checkbox" id="lucky-filter-exotic" checked> 异域</label>
+            <label><input type="checkbox" id="lucky-filter-legendary" checked> 传说</label>
+        </div>
+    </div>
 </body>
 </html>
